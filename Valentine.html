@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>💛 Be My Valentine?</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #fff3b0, #ffd43b);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-width: 360px;
+      z-index: 2;
+    }
+
+    img {
+      width: 220px;
+    }
+
+    h1 {
+      margin: 20px 0 10px;
+      color: #333;
+    }
+
+    .love-text {
+      font-size: 18px;
+      color: #e03131;
+      opacity: 0;
+      transition: opacity 1s ease;
+      margin-bottom: 6px;
+    }
+
+    .name {
+      font-size: 26px;
+      color: #ff4d6d;
+      min-height: 32px;
+      letter-spacing: 1px;
+    }
+
+    button {
+      padding: 12px 26px;
+      margin: 10px;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    .yes {
+      background: #ffd43b;
+    }
+
+    .no {
+      background: #e0e0e0;
+    }
+
+    /* Bounce animation */
+    .bounce {
+      animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0%   { transform: translateY(0); }
+      30%  { transform: translateY(-30px); }
+      60%  { transform: translateY(0); }
+      100% { transform: translateY(-10px); }
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: fixed;
+      font-size: 24px;
+      color: #ff4d6d;
+      animation: floatUp 2.5s ease forwards;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-120px) scale(1.6);
+      }
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <img id="minion" src="minion-normal.png" alt="Minion">
+
+    <h1 id="text">Andrea, will you be my Valentine? 💛</h1>
+
+    <!-- Love text FIRST -->
+    <div class="love-text" id="loveText">i’ll love you forever 💕</div>
+
+    <!-- Name appears BELOW -->
+    <div class="name" id="name"></div>
+
+    <button class="yes" onclick="yesClicked()">Yes 💕</button>
+    <button class="no" onclick="noClicked()">No 🙃</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let confettiPieces = [];
+
+    function yesClicked() {
+      const minion = document.getElementById("minion");
+
+      document.getElementById("text").innerText = "YAY!!! 💛💛💛";
+      document.getElementById("loveText").style.opacity = 1;
+      minion.src = "minion-yes.jpg";
+
+      // Bounce animation
+      minion.classList.remove("bounce");
+      void minion.offsetWidth;
+      minion.classList.add("bounce");
+
+      typeName("baby boo");
+      startConfetti();
+      startHearts();
+
+      document.querySelectorAll("button").forEach(b => b.disabled = true);
+    }
+
+    function noClicked() {
+      document.getElementById("text").innerText = "Hmm… try again 😏";
+    }
+
+    function typeName(text) {
+      const el = document.getElementById("name");
+      el.innerText = "";
+      let i = 0;
+
+      const interval = setInterval(() => {
+        el.innerText += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, 180);
+    }
+
+    function startConfetti() {
+      const pieces = [];
+      for (let i = 0; i < 220; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * 200,
+          color: `hsl(${Math.random() * 360}, 100%, 55%)`
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((c, i) => {
+          ctx.beginPath();
+          ctx.fillStyle = c.color;
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fill();
+          c.y += Math.cos(c.d) + 3;
+          if (c.y > canvas.height) pieces.splice(i, 1);
+        });
+        if (pieces.length > 0) requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    function startHearts() {
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💖";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = window.innerHeight - 40 + "px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 2500);
+      }, 300);
+    }
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
